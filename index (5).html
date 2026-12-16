@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Libas Trial Room</title>
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#1f1b24;--mute:#6d6675;--brand:#5b2a86;--line:#e4ded6;--warn:#a33a1f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--brand);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:18px;margin:0}
+main{max-width:520px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 10px}
+label{display:block;font-size:14px;margin:8px 0 4px;color:var(--mute)}
+input[type=text],input[type=tel],input[type=password],select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff}
+button,.pick{display:block;width:100%;padding:13px;border:0;border-radius:10px;background:var(--brand);color:#fff;font-size:16px;font-weight:600;cursor:pointer;text-align:center;margin-top:12px}
+button:disabled{opacity:.45;cursor:default}
+button.alt,.pick{background:#efe7f6;color:var(--brand)}
+header button{width:auto;margin:0;padding:6px 12px;font-size:14px;background:#ffffff22}
+.pick{color:var(--brand);margin-top:8px;font-size:14px;padding:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{aspect-ratio:3/4;border:2px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--mute);font-size:13px;text-align:center;padding:4px}
+.box img,#resultImg{width:100%;height:100%;object-fit:contain}
+.stats{display:flex;justify-content:space-between;font-size:14px}
+.stats b{display:block;font-size:20px}
+.msg{color:var(--warn);font-size:14px;min-height:1em;margin:8px 0 0}
+.note{font-size:13px;color:var(--mute)}
+.demo{background:#fff4d6;border:1px solid #e9cf82;border-radius:10px;padding:10px;font-size:13px;margin-bottom:14px}
+.check{display:flex;gap:8px;align-items:flex-start;color:var(--ink)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>Libas Trial Room</h1><button id="logout" class="hidden">Logout</button></header>
+<main>
+<div id="demoBar" class="demo hidden"><b>DEMO MODE:</b> data sirf is phone mein save hota hai aur AI abhi band hai.</div>
+
+<section id="auth">
+  <div class="card">
+    <h2>Dukaan login</h2>
+    <label for="lPhone">Mobile number</label><input id="lPhone" type="tel" placeholder="03001234567">
+    <label for="lPin">PIN</label><input id="lPin" type="password" inputmode="numeric" maxlength="6">
+    <button id="loginBtn">Login</button>
+    <p class="msg" id="lMsg"></p>
+  </div>
+  <div class="card">
+    <h2>Nayi dukaan register karein</h2>
+    <label for="rShop">Dukaan ka naam</label><input id="rShop" type="text">
+    <label for="rOwner">Malik ka naam</label><input id="rOwner" type="text">
+    <label for="rPhone">Mobile number</label><input id="rPhone" type="tel" placeholder="03001234567">
+    <label for="rPin">Naya PIN (4 se 6 hindsay)</label><input id="rPin" type="password" inputmode="numeric" maxlength="6">
+    <button class="alt" id="regBtn">Pehla mahina free shuru karein</button>
+    <p class="msg" id="rMsg"></p>
+  </div>
+</section>
+
+<section id="app" class="hidden">
+  <div class="card">
+    <h2 id="shopName"></h2>
+    <div class="stats">
+      <div>Plan<b id="sPlan"></b></div>
+      <div>Din baqi<b id="sDays"></b></div>
+      <div>Photos baqi<b id="sLeft"></b></div>
+    </div>
+  </div>
+
+  <div id="locked" class="card hidden">
+    <h2 id="lockTitle"></h2>
+    <p id="lockText"></p>
+    <button class="alt" id="refreshBtn">Dobara check karein</button>
+  </div>
+
+  <div id="studio">
+    <div class="card">
+      <div class="two">
+        <div>
+          <h2>1. Customer</h2>
+          <div class="box" id="personBox">Poori photo, seedha khara ho</div>
+          <label class="pick">Camera<input class="hidden" type="file" accept="image/*" capture="environment" data-for="person"></label>
+          <label class="pick">Gallery<input class="hidden" type="file" accept="image/*" data-for="person"></label>
+        </div>
+        <div>
+          <h2>2. Kapra</h2>
+          <div class="box" id="clothBox">Saamne se, achi roshni mein</div>
+          <label class="pick">Camera<input class="hidden" type="file" accept="image/*" capture="environment" data-for="cloth"></label>
+          <label class="pick">Gallery<input class="hidden" type="file" accept="image/*" data-for="cloth"></label>
+        </div>
+      </div>
+      <label for="cat">Kapre ki qisam</label>
+      <select id="cat">
+        <option value="auto">Auto</option>
+        <option value="one-pieces">Poora suit / dress</option>
+        <option value="tops">Sirf upar (shirt, kurta)</option>
+        <option value="bottoms">Sirf neeche (shalwar, trouser)</option>
+      </select>
+      <label class="check"><input type="checkbox" id="consent"> Customer ne photo lene aur AI service ko bhejne ki ijazat di hai</label>
+      <button id="tryBtn" disabled>Pehna kar dikhayein</button>
+      <p class="msg" id="tMsg"></p>
+    </div>
+    <div class="card hidden" id="resultCard">
+      <h2 id="resTitle">Result</h2>
+      <div class="box" id="resultBox"></div>
+      <p class="note" id="resNote"></p>
+      <button class="alt" id="newBtn">Naya customer</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+// Apps Script ka Web App URL yahan lagayein. Khali chhorne par demo mode chalta hai.
+const API_URL = "";
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+let token = store.get("token"), shop = null, photos = {}, busy = false, session = 0;
+
+/* ---------- Demo backend (sirf jab API_URL khali ho) ---------- */
+let mem = {};
+function demoApi(d){
+  const db = store.get("demoDb") || mem;
+  const save = () => { mem = db; store.set("demoDb", db); };
+  const view = s => {
+    const days = Math.max(0, Math.ceil((s.end - Date.now()) / 864e5));
+    return {name:s.shop, plan:"Free", daysLeft:days, left:Math.max(0,50-s.used), fee:2000,
+      state: days === 0 ? "expired" : s.used >= 50 ? "limit" : "ok",
+      payment:"(Aap ka JazzCash / Easypaisa number)"};
+  };
+  if(d.action === "register"){
+    if(db[d.phone]) return {ok:false,error:"Ye number pehle se register hai"};
+    db[d.phone] = {shop:d.shop,pin:d.pin,used:0,end:Date.now()+30*864e5};
+    save(); return {ok:true,token:d.phone,shop:view(db[d.phone])};
+  }
+  if(d.action === "login"){
+    const s = db[d.phone];
+    return s && s.pin === d.pin ? {ok:true,token:d.phone,shop:view(s)} : {ok:false,error:"Number ya PIN ghalat hai"};
+  }
+  const s = db[d.token];
+  if(!s) return {ok:false,error:"Dobara login karein",logout:true};
+  if(d.action === "status") return {ok:true,shop:view(s)};
+  if(d.action === "tryon"){
+    if(view(s).state !== "ok") return {ok:false,error:"Plan khatam hai",shop:view(s)};
+    s.used++; save(); return {ok:true,demo:true,shop:view(s)};
+  }
+}
+
+async function api(data){
+  if(!API_URL) return demoApi(data);
+  // text/plain is liye ke Apps Script CORS preflight handle nahi karta
+  const r = await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});
+  return r.json();
+}
+async function call(data,msgId){
+  $(msgId).textContent = "";
+  try{
+    const r = await api(data);
+    if(!r.ok){
+      if(r.logout) logout();
+      $(msgId).textContent = r.error;
+    }
+    return r;
+  }catch(e){
+    $(msgId).textContent = "Internet ya server ka masla hai. Dobara koshish karein.";
+    return {ok:false};
+  }
+}
+
+/* ---------- Screens ---------- */
+function show(s){
+  shop = s;
+  $("auth").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("logout").classList.remove("hidden");
+  $("shopName").textContent = s.name;
+  $("sPlan").textContent = s.plan;
+  $("sDays").textContent = s.daysLeft;
+  $("sLeft").textContent = s.left;
+  const ok = s.state === "ok";
+  $("locked").classList.toggle("hidden", ok);
+  // aakhri photo ka result limit khatam hone par bhi nazar aaye
+  $("studio").classList.toggle("hidden", !ok && $("resultCard").classList.contains("hidden"));
+  if(!ok){
+    const text = {
+      pending:["Approval ka intezar","Aap ki dukaan register ho gayi hai. Approve hone ke baad app chalegi."],
+      blocked:["Account band hai","Admin se raabta karein."],
+      expired:["Muddat khatam ho gayi","Monthly fee Rs. "+s.fee+" bhejein: "+s.payment],
+      limit:["Photos ki had poori ho gayi","Monthly fee Rs. "+s.fee+". Payment: "+s.payment]
+    }[s.state];
+    $("lockTitle").textContent = text[0];
+    $("lockText").textContent = text[1];
+  }
+  ready();
+}
+function ready(){
+  $("tryBtn").disabled = busy || !(photos.person && photos.cloth && $("consent").checked && shop && shop.state === "ok");
+}
+function clearPhotos(){
+  session++;
+  photos = {};
+  $("personBox").textContent = "Poori photo, seedha khara ho";
+  $("clothBox").textContent = "Saamne se, achi roshni mein";
+  $("resultBox").textContent = "";
+  $("resultCard").classList.add("hidden");
+  $("consent").checked = false;
+  $("tMsg").textContent = "";
+}
+function logout(){
+  store.del("token"); token = null; shop = null; clearPhotos();
+  $("app").classList.add("hidden");
+  $("logout").classList.add("hidden");
+  $("auth").classList.remove("hidden");
+}
+
+/* ---------- Photos ---------- */
+function shrink(file){
+  return new Promise((res,rej)=>{
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1280 / Math.max(img.width,img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+      const x = c.getContext("2d");
+      x.fillStyle = "#fff"; x.fillRect(0,0,c.width,c.height);
+      x.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL("image/jpeg",0.9));
+    };
+    img.onerror = rej;
+    img.src = url;
+  });
+}
+function picture(src,alt){ const i = new Image(); i.src = src; i.alt = alt; return i; }
+document.querySelectorAll("input[type=file]").forEach(inp => inp.onchange = async () => {
+  const f = inp.files[0]; if(!f) return;
+  const who = inp.dataset.for;
+  try{
+    photos[who] = await shrink(f);
+    $(who+"Box").replaceChildren(picture(photos[who], who));
+  }catch(e){ $("tMsg").textContent = "Ye photo nahi khuli. JPG ya PNG use karein."; }
+  inp.value = ""; ready();
+});
+
+/* ---------- Actions ---------- */
+const phoneOk = p => /^03\d{9}$/.test(p);
+const pinOk = p => /^\d{4,6}$/.test(p);
+async function enter(data,msgId){
+  const r = await call(data,msgId);
+  if(r.ok){ token = r.token; store.set("token",token); show(r.shop); }
+}
+$("loginBtn").onclick = () => enter({action:"login",phone:$("lPhone").value.trim(),pin:$("lPin").value},"lMsg");
+$("regBtn").onclick = async () => {
+  const d = {action:"register",shop:$("rShop").value.trim(),owner:$("rOwner").value.trim(),phone:$("rPhone").value.trim(),pin:$("rPin").value};
+  if(!d.shop || !d.owner) return $("rMsg").textContent = "Dukaan aur malik ka naam likhein";
+  if(!phoneOk(d.phone)) return $("rMsg").textContent = "Number 03XXXXXXXXX ki shakal mein likhein";
+  if(!pinOk(d.pin)) return $("rMsg").textContent = "PIN 4 se 6 hindson ka ho";
+  $("regBtn").disabled = true;
+  await enter(d,"rMsg");
+  $("regBtn").disabled = false;
+};
+$("logout").onclick = logout;
+$("consent").onchange = ready;
+$("newBtn").onclick = () => { clearPhotos(); show(shop); };
+$("refreshBtn").onclick = async () => { const r = await call({action:"status",token},"tMsg"); if(r.ok) show(r.shop); };
+$("tryBtn").onclick = async () => {
+  busy = true; ready();
+  const mine = session;
+  $("tryBtn").textContent = "Ban raha hai, thora intezar...";
+  const r = await call({action:"tryon",token,person:photos.person,cloth:photos.cloth,category:$("cat").value},"tMsg");
+  busy = false;
+  $("tryBtn").textContent = "Pehna kar dikhayein";
+  if(mine !== session) return ready();   // is dauran logout ya naya customer ho gaya
+  if(r.ok){
+    $("resultCard").classList.remove("hidden");
+    if(r.demo){
+      $("resTitle").textContent = "Sample result (AI band hai)";
+      const wrap = document.createElement("div");
+      wrap.className = "two";
+      wrap.append(picture(photos.person,"customer"), picture(photos.cloth,"kapra"));
+      $("resultBox").replaceChildren(wrap);
+      $("resNote").textContent = "AI key lagne ke baad yahan customer yehi kapra pehne hue nazar aaye ga.";
+    }else{
+      $("resTitle").textContent = "Result";
+      $("resultBox").replaceChildren(picture(r.image,"result"));
+      $("resNote").textContent = "AI ka andaza hai. Asal fitting aur rang mein farq ho sakta hai.";
+    }
+  }
+  if(r.shop) show(r.shop); else ready();
+};
+
+/* ---------- Start ---------- */
+if(!API_URL) $("demoBar").classList.remove("hidden");
+if(token) call({action:"status",token},"lMsg").then(r => { if(r.ok) show(r.shop); });
+</script>
+</body>
+</html>
